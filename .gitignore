@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Generated corpora & reports
+corpus/
+output/
+*.jsonl
+*.jsonl.gz
+*.parquet
+check_report.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
