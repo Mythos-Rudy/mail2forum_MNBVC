@@ -36,6 +36,7 @@
 │   ├── qa-checklist.md                 # 语料 QC 清单、排查方法论与看门狗规范
 │   └── lang-he.md                      # 按需语言扩展模块示例：希伯来语
 └── scripts/
+    ├── eml_adapter.py                  # EML 头部、日历 UID 和 Message-ID 冲突处理
     └── check_corpus.py                 # 六项自动校验脚本（论坛 JSONL + 可选多模态 Parquet 联检）
 ```
 
@@ -89,6 +90,10 @@ python <DataCheck_MNBVC路径>/check_data.py --dataset <multimodal_parquet_dir> 
 ```
 
 ---
+
+## EML 输入适配
+
+参考 [EML 处理说明](references/eml.md) 将 `scripts/eml_adapter.py` 接入转换程序。三个标准库函数分别负责读取折行邮件头、处理日历 UID 中的 NUL、区分同一 Message-ID 的不同版本。仓库根目录运行 `python -m unittest discover -s tests -v` 可验证合成样例，无需邮箱文件。
 
 ## 新增语种扩展
 

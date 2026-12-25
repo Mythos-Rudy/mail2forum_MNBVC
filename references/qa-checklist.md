@@ -14,6 +14,7 @@
 4. **引用链与楼ID自洽**：`楼ID` 严格连续 `"1".."N"`；楼1 `引用ID="0"`；其余楼层 `0 ≤ int(引用ID) < int(楼ID)`。
 5. **超大记录/异常楼层告警**：单行超过 `--max-line-mb`（默认 10MB，防 base64 泄漏）或单会话楼层数超过 `--max-floors`（默认 500，防空/通用主题巨型误并）时上报（传 `0` 可关闭阈值）。
 6. **多模态 Parquet 与双向关联自洽（启用方案 B 时必跑）**：
+   - 若物理邮件同时提供 `邮件ID` 和 `多模态实体` 列表，且楼层只有生成的同名附件链接（至少一个有文件扩展名），必须存在有效的非跳过实体。此检查可在只读 JSONL 时执行；具体实体是否落盘仍需 `--parquet` 联检。
    - 传 `--parquet <目录或文件>` 校验：每个 `.parquet` 体积 ≤ 512MB；严格具备 MNBVC `MultiModelDataModel` 的 12 个固定表头及精确类型（`string`/`int64`/`binary`）；`块ID` 与 `页ID` 无 `None`；`时间`/`扩展字段`/`块类型`/`md5` 非 `None`；`扩展字段` 为合法 JSON 字符串；
    - **双向关联一致性**：JSONL 中所有非跳过 `多模态实体[].实体ID` 均满足 `{邮件ID}#...` 前缀约定且在 Parquet 中存在；Parquet 中无孤立 `实体ID`；
    - 同时跑官方 `python <DataCheck_MNBVC路径>/check_data.py --dataset <parquet目录> --use_pyarrow` 确认通过。

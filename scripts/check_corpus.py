@@ -21,6 +21,27 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
+
+
+def _attachment_links_only(body):
+    """Only generated [filename](filename) lines, never ordinary web links."""
+    if not isinstance(body, str) or not body.strip():
+        return False
+    has_filename = False
+    for line in body.strip().splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"!?\[([^\[\]]+)\]\((.+)\)", line.strip())
+        if not match:
+            return False
+        label, target = match.groups()
+        if "/" in label or "\\" in label or ":" in label:
+            return False
+        if label not in (target, unquote(target)):
+            return False
+        has_filename |= bool(Path(label).suffix)
+    return has_filename
 
 DATE8 = re.compile(r"^\d{8}$")
 DT = re.compile(r"^\d{8} \d{2}:\d{2}:\d{2}$")
@@ -375,6 +396,11 @@ def check(path, max_line_mb: float = 10.0, max_floors: int = 500, parquet_path=N
                             if not isinstance(mm_list, list):
                                 bad_mm.append((rid, f"楼{fid}.多模态实体", f"应为 list，实际 {type(mm_list).__name__}"))
                             else:
+                                if (mail_id and _attachment_links_only(body)
+                                        and not any(isinstance(item, dict)
+                                                    and item.get("状态") != "skipped"
+                                                    and item.get("实体ID") for item in mm_list)):
+                                    bad_mm.append((rid, f"楼{fid}", "正文仅含附件占位链接，缺少有效多模态实体"))
                                 for idx_m, item in enumerate(mm_list):
                                     if not isinstance(item, dict):
                                         bad_mm.append((rid, f"楼{fid}.多模态实体[{idx_m}]", "元素应为 dict"))

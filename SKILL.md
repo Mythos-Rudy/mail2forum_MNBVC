@@ -43,6 +43,7 @@ description: This skill should be used when converting email-export corpora (Gma
 ## 工作流程
 
 1. **输入适配与词表绑定**：
+   - 对 EML 输入先按 [references/eml.md](./references/eml.md) 检查邮件头边界、日历 UID 和重复 Message-ID。可复用 [scripts/eml_adapter.py](./scripts/eml_adapter.py)。保留冲突版本和原始附件摘要，避免后续正文去重再次合并版本。
    - 先摸清当前数据源的物理形态（单文件 HTML / `.eml` / `mbox` / 附件存放方式与路径分隔符），将其适配为统一的中间邮件对象（发件人/收件人/抄送/时间/主题/正文/源文件相对路径/内嵌媒体/附件列表）；
    - 按 [references/lexicon.md](./references/lexicon.md) 为当前语料写 `LEXICON`（键名、转发/回复标记、月份字符类与词表）。语料含已收录语言时优先复用对应扩展文档（如 [references/lang-he.md](./references/lang-he.md)）；没有则从样本归纳新键名，沉淀为 `references/lang-<lang>.md` 并登记。
 2. **残留物先取证成因，再分层修**。**残留物**：产物正文中不应存在的、非邮件作者书写的内容物——半截 HTML 标签（`b>`、`o:p>`）、实体转义残段（`quot;`、`&#123;`）、未归一化的附件/图片占位符、控制字符、固定格式页脚噪声等；均为导出工具或解析环节带进来的垃圾。出现残留物时有三种成因，修法完全不同：
