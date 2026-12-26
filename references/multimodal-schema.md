@@ -46,6 +46,7 @@
 ```python
 import hashlib
 
+# EML 输入先按 references/eml.md 消解冲突，message_id 传入消解后的键。
 def make_mail_id(source: str, src_rel_path: str,
                  message_id: str = "", sender: str = "",
                  date_str: str = "", subject: str = "") -> str:
